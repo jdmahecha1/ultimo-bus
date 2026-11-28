@@ -1,0 +1,525 @@
+:root {
+  --fondo: #070b14;
+  --panel: rgba(9, 13, 21, 0.93);
+  --borde: #2a3447;
+  --borde-claro: #3a4660;
+  --texto: #e6e1d3;
+  --tenue: #9aa3b5;
+  --sodio: #f2b84b;
+  --sodio-claro: #ffd98a;
+  --pixel: 'Pixelify Sans', ui-monospace, monospace;
+  --lectura: 'Atkinson Hyperlegible', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--fondo);
+  color: var(--texto);
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--lectura);
+}
+
+#escena {
+  position: fixed;
+  inset: 0 0 96px 0;
+}
+
+/* Sin diálogo (menú y final) la escena usa toda la pantalla. */
+body.sin-dialogo #escena {
+  bottom: 0;
+}
+
+#escena canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--sodio);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ── HUD ─────────────────────────────────────────── */
+#hud {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: 16px;
+  display: grid;
+  gap: 2px;
+  font-family: var(--pixel);
+  text-shadow: 0 1px 0 #000;
+  pointer-events: none;
+}
+
+.reloj {
+  font-size: clamp(22px, 3.2vw, 34px);
+  color: var(--sodio-claro);
+  letter-spacing: 0.02em;
+}
+
+.parada,
+.caja {
+  font-size: clamp(12px, 1.4vw, 15px);
+  color: var(--texto);
+}
+
+.etq {
+  color: var(--tenue);
+}
+
+#botones {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  right: 16px;
+  display: flex;
+  gap: 8px;
+}
+
+#botones button {
+  font-family: var(--pixel);
+  font-size: 13px;
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: 2px;
+  padding: 7px 11px;
+  min-height: 36px;
+}
+
+#botones button:hover {
+  border-color: var(--borde-claro);
+}
+
+/* ── Diálogo ─────────────────────────────────────── */
+#dialogo {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(820px, calc(100vw - 32px));
+  min-height: 132px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  padding: 16px 18px 18px;
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: 3px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 30px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  user-select: none;
+}
+
+#retrato {
+  width: 88px;
+  height: 88px;
+  image-rendering: pixelated;
+  border: 1px solid var(--borde);
+  border-radius: 2px;
+}
+
+#dialogo.sin-retrato {
+  grid-template-columns: 1fr;
+}
+
+#dialogo.sin-retrato #retrato {
+  display: none;
+}
+
+.cuerpo {
+  position: relative;
+  min-width: 0;
+}
+
+#quien {
+  font-family: var(--pixel);
+  font-size: 15px;
+  margin-bottom: 6px;
+  min-height: 1em;
+}
+
+#texto {
+  margin: 0;
+  font-size: clamp(16px, 1.9vw, 19px);
+  line-height: 1.5;
+  max-width: 64ch;
+  min-height: 3em;
+}
+
+#dialogo.narrador #texto {
+  color: #c9c2d6;
+  font-style: italic;
+}
+
+#seguir {
+  position: absolute;
+  right: 0;
+  bottom: -4px;
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid var(--sodio);
+  opacity: 0;
+}
+
+#dialogo.listo #seguir {
+  opacity: 1;
+  animation: titila 1s steps(2) infinite;
+}
+
+@keyframes titila {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+#opciones {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+#opciones:empty {
+  display: none;
+}
+
+#opciones button {
+  text-align: left;
+  font-size: clamp(15px, 1.7vw, 17px);
+  line-height: 1.4;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--borde);
+  border-radius: 2px;
+  padding: 8px 12px;
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 8px;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+#opciones button:hover,
+#opciones button:focus-visible {
+  border-color: var(--sodio);
+  background: rgba(242, 184, 75, 0.08);
+}
+
+#opciones button:active {
+  transform: translateY(1px);
+}
+
+#opciones .num {
+  font-family: var(--pixel);
+  color: var(--sodio);
+}
+
+/* ── Telón del final ─────────────────────────────── */
+#telon {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #000;
+  opacity: 0;
+  transition: opacity 2.6s ease;
+  cursor: pointer;
+}
+
+#telon.negro {
+  opacity: 1;
+}
+
+#telon-hora {
+  position: absolute;
+  font-family: var(--pixel);
+  color: var(--sodio);
+  font-size: 16px;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+#telon-hora.visible {
+  opacity: 1;
+}
+
+#telon-caja {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  max-width: 560px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+
+#telon-caja.visible {
+  opacity: 1;
+  transform: none;
+}
+
+#telon-retrato {
+  width: 110px;
+  height: 110px;
+  image-rendering: pixelated;
+  border: 1px solid var(--borde);
+  border-radius: 2px;
+}
+
+#telon-texto {
+  margin: 0;
+  font-size: clamp(18px, 2.2vw, 22px);
+  line-height: 1.6;
+  color: var(--texto);
+}
+
+/* En el final, la pantalla queda sobre el telón negro. */
+#telon:not([hidden]) ~ #final {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #telon,
+  #telon-caja,
+  #telon-hora {
+    transition-duration: 0.01s;
+  }
+}
+
+/* ── Pantallas (menú, final, galería) ────────────── */
+.pantalla {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  padding: 24px clamp(16px, 7vw, 96px);
+  background: linear-gradient(90deg, rgba(7, 11, 20, 0.92) 0%, rgba(7, 11, 20, 0.7) 45%, rgba(7, 11, 20, 0.1) 100%);
+  overflow-y: auto;
+}
+
+.caja-pantalla {
+  max-width: 440px;
+}
+
+.caja-pantalla.ancha {
+  max-width: 640px;
+}
+
+.sobre {
+  font-family: var(--pixel);
+  color: var(--sodio);
+  font-size: 14px;
+  margin: 0 0 10px;
+}
+
+h1,
+h2 {
+  font-family: var(--pixel);
+  font-weight: 700;
+  margin: 0 0 14px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: clamp(48px, 8vw, 84px);
+}
+
+h2 {
+  font-size: clamp(32px, 5vw, 48px);
+}
+
+.bajada,
+#final-texto {
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--texto);
+  margin: 0 0 26px;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.acciones button {
+  font-family: var(--pixel);
+  font-size: 16px;
+  padding: 11px 18px;
+  border-radius: 2px;
+  border: 1px solid var(--borde-claro);
+  background: rgba(9, 13, 21, 0.8);
+  white-space: nowrap;
+}
+
+.acciones button:hover {
+  border-color: var(--sodio);
+}
+
+.acciones button.principal {
+  background: var(--sodio);
+  border-color: var(--sodio);
+  color: #1a1408;
+}
+
+.acciones button.principal:hover {
+  background: var(--sodio-claro);
+}
+
+.acciones button:active {
+  transform: translateY(1px);
+}
+
+.ayuda {
+  margin-top: 26px;
+  color: var(--tenue);
+  font-size: 14px;
+}
+
+#pie {
+  position: fixed;
+  left: clamp(16px, 7vw, 96px);
+  bottom: max(14px, env(safe-area-inset-bottom));
+  font-family: var(--pixel);
+  font-size: 12px;
+  color: var(--tenue);
+}
+
+#epilogo {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 28px;
+  display: grid;
+  gap: 10px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #cfd3dc;
+}
+
+#epilogo li {
+  padding-left: 14px;
+  border-left: 2px solid var(--borde-claro);
+}
+
+#lista-finales {
+  padding: 0;
+  margin: 0 0 26px;
+  list-style: none;
+  display: grid;
+  gap: 14px;
+}
+
+#lista-finales li {
+  border-top: 1px solid var(--borde);
+  padding-top: 12px;
+}
+
+#lista-finales .t {
+  font-family: var(--pixel);
+  font-size: 18px;
+  color: var(--sodio-claro);
+}
+
+#lista-finales .bloqueado .t {
+  color: var(--tenue);
+}
+
+#lista-finales p {
+  margin: 4px 0 0;
+  color: #cfd3dc;
+  line-height: 1.5;
+}
+
+/* Celular en vertical: HUD, escena acercada y el diálogo justo debajo. */
+@media (orientation: portrait) and (max-width: 820px) {
+  #escena,
+  body.sin-dialogo #escena {
+    top: 96px;
+    bottom: auto;
+    height: 72vw;
+    overflow: hidden;
+  }
+
+  .parada {
+    max-width: calc(100vw - 170px);
+  }
+
+  #botones button {
+    font-size: 12px;
+    padding: 6px 9px;
+    min-height: 34px;
+  }
+
+  #dialogo {
+    top: calc(96px + 72vw + 12px);
+    bottom: auto;
+    min-height: 0;
+    max-height: calc(100dvh - 96px - 72vw - 24px);
+    overflow-y: auto;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  #retrato {
+    width: 56px;
+    height: 56px;
+  }
+
+  .pantalla {
+    align-content: end;
+    padding-bottom: 72px;
+    background: linear-gradient(0deg, rgba(7, 11, 20, 0.97) 0%, rgba(7, 11, 20, 0.9) 50%, rgba(7, 11, 20, 0.15) 100%);
+  }
+}
+
+/* Celular acostado: poca altura, todo más compacto. */
+@media (orientation: landscape) and (max-height: 500px) {
+  #escena {
+    bottom: 0;
+  }
+
+  #dialogo {
+    min-height: 0;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  #retrato {
+    width: 48px;
+    height: 48px;
+  }
+
+  #texto,
+  #opciones button {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #dialogo.listo #seguir {
+    animation: none;
+  }
+}

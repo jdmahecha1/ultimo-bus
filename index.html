@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#070b14" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <title>Último Bus</title>
+    <meta
+      name="description"
+      content="Último Bus: la última noche de don Efraín manejando la ruta 14 bajo la lluvia. Un juego narrativo corto en pixel art, gratis en el navegador."
+    />
+    <meta property="og:title" content="Último Bus" />
+    <meta property="og:description" content="La última vuelta de la ruta 14. Un juego narrativo corto en pixel art, con lluvia y decisiones." />
+    <meta property="og:type" content="website" />
+  </head>
+  <body>
+    <div id="escena" aria-hidden="true"></div>
+
+    <div id="hud" hidden>
+      <div class="reloj"><span id="hora">11:10 p. m.</span></div>
+      <div class="parada"><span class="etq">Próxima parada</span> <span id="parada"></span></div>
+      <div class="caja"><span class="etq">Caja</span> <span id="caja">$0</span></div>
+    </div>
+    <div id="botones" hidden>
+      <button id="btn-sonido" type="button" aria-label="Sonido">Sonido: sí</button>
+      <button id="btn-menu" type="button" aria-label="Menú">Menú</button>
+    </div>
+
+    <section id="dialogo" hidden aria-live="polite">
+      <canvas id="retrato" width="22" height="22" aria-hidden="true"></canvas>
+      <div class="cuerpo">
+        <div id="quien"></div>
+        <p id="texto"></p>
+        <div id="opciones" role="group" aria-label="Decisiones"></div>
+        <span id="seguir" aria-hidden="true"></span>
+      </div>
+    </section>
+
+    <section id="menu" class="pantalla">
+      <div class="caja-pantalla">
+        <p class="sobre">Santa Lucía de los Cerros, 11:10 p. m.</p>
+        <h1>Último Bus</h1>
+        <p class="bajada">La última vuelta de don Efraín en la ruta 14. Llueve, y todavía queda gente esperando en los paraderos.</p>
+        <div class="acciones">
+          <button id="btn-seguir" type="button" hidden>Seguir la vuelta</button>
+          <button id="btn-empezar" type="button" class="principal">Empezar la vuelta</button>
+          <button id="btn-finales" type="button">Finales vistos</button>
+        </div>
+        <p class="ayuda">Clic, toque, Espacio o Enter para avanzar. Teclas 1, 2 y 3 para decidir.</p>
+      </div>
+      <footer id="pie"></footer>
+    </section>
+
+    <section id="telon" hidden>
+      <p id="telon-hora"></p>
+      <div id="telon-caja">
+        <canvas id="telon-retrato" width="22" height="22" aria-hidden="true"></canvas>
+        <p id="telon-texto" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="final" class="pantalla" hidden>
+      <div class="caja-pantalla ancha">
+        <p class="sobre" id="final-hora"></p>
+        <h2 id="final-titulo"></h2>
+        <p id="final-texto"></p>
+        <ul id="epilogo"></ul>
+        <div class="acciones">
+          <button id="btn-otra" type="button" class="principal">Volver a manejar la ruta</button>
+          <button id="btn-ver-finales" type="button">Finales vistos</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="galeria" class="pantalla" hidden>
+      <div class="caja-pantalla ancha">
+        <h2>Finales</h2>
+        <ol id="lista-finales"></ol>
+        <div class="acciones"><button id="btn-cerrar-galeria" type="button">Volver</button></div>
+      </div>
+    </section>
+
+    <noscript>Último Bus necesita JavaScript para funcionar.</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
